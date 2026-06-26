@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LKPD Digital - Koding & Kecerdasan Artifisial</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary: #0056b3;       /* Biru Utama */
+            --primary-light: #e6f0fa; /* Biru Muda */
+            --secondary: #dc3545;     /* Merah */
+            --accent: #ffc107;        /* Kuning */
+            --text-dark: #2d3748;     /* Abu-abu Gelap */
+            --text-light: #ffffff;    /* Putih */
+            --border-color: #cbd5e1;  /* Batas Abu-abu */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        /* Tombol Aksi - Tidak akan Ikut Tercetak di PDF */
+        .action-area {
+            max-width: 850px;
+            margin: 0 auto 15px auto;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn-download {
+            background-color: #22c55e;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: background 0.2s;
+        }
+
+        .btn-download:hover {
+            background-color: #16a34a;
+        }
+
+        .lkpd-container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: var(--text-light);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-top: 8px solid var(--primary);
+            padding: 40px;
+        }
+
+        /* Header Lembar Kerja */
+        .lkpd-header {
+            text-align: center;
+            border-bottom: 3px double var(--border-color);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .lkpd-header h1 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .lkpd-header h2 {
+            font-size: 1.3rem;
+            color: var(--secondary);
+            margin-top: 5px;
+        }
+
+        /* Meta Informasi */
+        .meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            background: var(--primary-light);
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .meta-item span {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Input Kelompok */
+        .identity-section {
+            background: #fff9e6;
+            border-left: 5px solid var(--accent);
+            padding: 15px 20px;
+            border-radius: 4px;
+            margin-bottom: 35px;
+        }
+
+        .identity-section h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            color: #b78a04;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .input-group label {
+            width: 140px;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            flex: 1;
+            border: none;
+            border-bottom: 1px dashed var(--text-dark);
+            background: transparent;
+            padding: 5px;
+            outline: none;
+            font-size: 1rem;
+            color: #0f172a;
+        }
+
+        /* Bagian Konten */
+        h3.section-title {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 5px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        ul, ol {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        /* Form Kerja Online */
+        .form-question {
+            margin-bottom: 25px;
+        }
+
+        .form-question label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        /* Ganti Textarea biasa dengan editor interaktif */
+        .interactive-input {
+            width: 100%;
+            min-height: 80px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 1rem;
+            outline: none;
+            background-color: #f8fafc;
+            resize: vertical;
+            transition: border-color 0.2s;
+        }
+
+        .interactive-input:focus {
+            border-color: var(--primary);
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.1);
+        }
+
+        .checkbox-group {
+            margin-left: 5px;
+            margin-top: 8px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+
+        .checkbox-item input {
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Tabel Rubrik Penilaian */
+        .rubric-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .rubric-table th, .rubric-table td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: left;
+        }
+
+        .rubric-table th {
+            background-color: var(--primary);
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .rubric-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        /* Footer Quote */
+        .quote-box {
+            background: #fde8e9;
+            border: 1px solid var(--secondary);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            font-style: italic;
+            margin-top: 40px;
+            color: #a71d2a;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="action-area">
+        <button class="btn-download" onclick="generatePDF()">
+            💾 Simpan & Unduh Hasil (PDF)
+        </button>
+    </div>
+
+    <div class="lkpd-container" id="lkpd-content">
+        <div class="lkpd-header">
+            <h1>Lembar Kerja Peserta Didik (LKPD)</h1>
+            <h2>Mata Pelajaran: Koding & Kecerdasan Artifisial</h2>
+        </div>
+
+        <div class="meta-grid">
+            <div class="meta-item"><span>Kelas / Fase:</span> VII (Tujuh) / D</div>
+            <div class="meta-item"><span>Materi:</span> Diseminasi & Strategi Publikasi</div>
+            <div class="meta-item"><span>Semester:</span> Ganjil</div>
+            <div class="meta-item"><span>Alokasi Waktu:</span> 2 x 40 Menit</div>
+        </div>
+
+        <div class="identity-section">
+            <h3>Identitas Kelompok:</h3>
+            <div class="input-group">
+                <label>Nama Kelompok :</label>
+                <input type="text" placeholder="Ketik nama kelompok di sini...">
+            </div>
+            <div class="input-group">
+                <label>Anggota Tim :</label>
+                <input type="text" placeholder="Ketik nama seluruh anggota kelompok...">
+            </div>
+        </div>
+
+        <h3 class="section-title">A. Tujuan Pembelajaran</h3>
+        <p>Melalui kegiatan proyek kelompok ini, peserta didik mampu menerapkan penggunaan aplikasi dasar (seperti Canva, Google Slides, atau PowerPoint) untuk memproduksi konten digital berupa <strong>slide presentasi</strong> atau <strong>infografik</strong> yang menarik dengan memperhatikan prinsip desain visual serta etika publikasi digital.</p>
+
+        <h3 class="section-title">B. Petunjuk Kerja Proyek</h3>
+        <ol>
+            <li>Bentuklah kelompok kreatif yang terdiri dari <strong>3–4 orang</strong>.</li>
+            <li>Diskusikan dan pilihlah salah satu topik kampanye digital di bawah ini:
+                <ul>
+                    <li><strong>Topik A:</strong> "Cinta Lingkungan" (Fokus: Kurangi Sampah Plastik / Hemat Energi)</li>
+                    <li><strong>Topik B:</strong> "Bijak Menggunakan Media Sosial" (Fokus: Setop Cyberbullying / Saring Sebelum Sharing)</li>
+                </ul>
+            </li>
+            <li>Buatlah produk berupa <strong>1 Lembar Infografik</strong> ATAU <strong>3 Halaman Slide Presentasi</strong> menggunakan aplikasi desain pilihan kalian.</li>
+            <li>Isilah lembar perencanaan di bawah ini langsung di layar sebelum mengunduhnya.</li>
+        </ol>
+
+        <h3 class="section-title">C. Perencanaan Konten & Strategi Publikasi</h3>
+        
+        <div class="form-question">
+            <label>1. Topik Kampanye yang Dipilih dan Alasannya:</label>
+            <textarea class="interactive-input" placeholder="Tuliskan alasan kelompok Anda memilih topik tersebut..."></textarea>
+        </div>
+
+        <div class="form-question">
+            <label>2. Siapakah Target Audiens Utama Konten Kalian?</label>
+            <textarea class="interactive-input" placeholder="Misal: Siswa kelas 7, warga pesisir, atau pengguna Instagram umum..."></textarea>
+        </div>
+
+        <div class="form-question">
+            <label>3. Tuliskan Kalimat Pesan Utama / Slogan Kampanye:</label>
+            <textarea class="interactive-input" placeholder="Tulis teks ajakan yang singkat, padat, menarik, dan persuasif..."></textarea>
+        </div>
+
+        <div class="form-question">
+            <label>4. Rencana Saluran Publikasi / Media Diseminasi Konten:</label>
+            <div class="checkbox-group">
+                <label class="checkbox-item"><input type="checkbox"> Media Sosial Resmi Sekolah / Kelas</label>
+                <label class="checkbox-item"><input type="checkbox"> Mading Digital / Website Sekolah</label>
+                <label class="checkbox-item"><input type="checkbox"> Publikasi Cetak Lingkungan Sekolah</label>
+            </div>
+        </div>
+
+        <div class="form-question">
+            <label>5. Rencana Kombinasi Warna (Color Palette) Grafis:</label>
+            <textarea class="interactive-input" placeholder="Sebutkan 3 kode warna atau nama harmoni warna yang kalian sepakati..."></textarea>
+        </div>
+
+        <h3 class="section-title">D. Panduan Desain & Ceklis Mandiri</h3>
+        <p style="font-size: 0.9rem; margin-bottom: 10px; color: #64748b;">Lakukan evaluasi mandiri bersama kelompok dengan mencentang poin capaian di bawah ini:</p>
+        
+        <table class="rubric-table">
+            <thead>
+                <tr>
+                    <th style="width: 5%">No</th>
+                    <th style="width: 25%">Komponen Visual</th>
+                    <th>Indikator Keberhasilan Desain</th>
+                    <th style="width: 15%" class="center">Sudah (✓)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="center">1</td>
+                    <td><strong>Prinsip Desain</strong></td>
+                    <td>Memiliki pusat perhatian utama (Center of Interest) yang langsung terlihat menonjol.</td>
+                    <td class="center"><input type="checkbox"></td>
+                </tr>
+                <tr>
+                    <td class="center">2</td>
+                    <td><strong>Warna (Color)</strong></td>
+                    <td>Maksimal menggunakan 3 warna utama yang harmonis. Kontras teks tinggi dengan latar belakang.</td>
+                    <td class="center"><input type="checkbox"></td>
+                </tr>
+                <tr>
+                    <td class="center">3</td>
+                    <td><strong>Tipografi</strong></td>
+                    <td>Ukuran judul, sub-judul, dan isi memiliki kontras ukuran yang jelas dan mudah dibaca (Hirarki).</td>
+                    <td class="center"><input type="checkbox"></td>
+                </tr>
+                <tr>
+                    <td class="center">4</td>
+                    <td><strong>White Space</strong></td>
+                    <td>Menyisakan ruang kosong yang cukup di sekeliling elemen agar konten tidak terasa padat/sesak.</td>
+                    <td class="center"><input type="checkbox"></td>
+                </tr>
+                <tr>
+                    <td class="center">5</td>
+                    <td><strong>Etika Hak Cipta</strong></td>
+                    <td>Aset gambar, font, atau ikon menggunakan lisensi terbuka gratis (Creative Commons) atau buatan sendiri.</td>
+                    <td class="center"><input type="checkbox"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3 class="section-title">E. Ruang Refleksi Kelompok</h3>
+        <div class="form-question">
+            <label>1. Mengapa kombinasi layout visual kelompok kalian dirasa paling efektif menyampaikan pesan?</label>
+            <textarea class="interactive-input"></textarea>
+        </div>
+        <div class="form-question">
+            <label>2. Apa kendala koding/desain terbesar yang kalian hadapi dan bagaimana solusinya?</label>
+            <textarea class="interactive-input"></textarea>
+        </div>
+
+        <div class="quote-box">
+            "Konten digital yang hebat bukan hanya tentang visual yang indah, melainkan tentang bagaimana informasi berharga diseminasikan dan dipahami dengan mudah oleh dunia."
+        </div>
+    </div>
+
+    <script>
+        function generatePDF() {
+            const element = document.getElementById('lkpd-content');
+            
+            // Konfigurasi Kualitas PDF Hasil Unduhan
+            const opt = {
+                margin:       10,
+                filename:     'LKPD_Koding_AI_FaseD.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            // Jalankan fungsi konversi HTML ke PDF
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>
